@@ -1,0 +1,218 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>LogiTech - Ekspedisi Mudah</title>
+
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        /* Perbaikan tombol hero */
+        .hero-buttons {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+        }
+
+        .hero-buttons .main-button,
+        .hero-buttons .secondary {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 49px;
+            padding: 0 25px;
+            border-radius: 11px;
+            font-family: inherit;
+            font-size: 15px;
+            text-decoration: none;
+            cursor: pointer;
+            transition: 0.3s;
+            box-sizing: border-box;
+        }
+
+        .hero-buttons .main-button {
+            background: #2878ff;
+            color: white;
+            border: 1px solid #2878ff;
+        }
+
+        .hero-buttons .main-button:hover {
+            background: #155ed5;
+            border-color: #155ed5;
+        }
+
+        .hero-buttons .secondary {
+            background: white;
+            color: #2878ff;
+            border: 1px solid #2878ff;
+        }
+
+        .hero-buttons .secondary:hover {
+            background: #2878ff;
+            color: white;
+        }
+    </style>
+</head>
+
+<body>
+
+    <header>
+        <div class="logo">Logi<span>Tech</span></div>
+
+        <nav>
+            <a href="index.html">Home</a>
+            <a href="#layanan">Layanan</a>
+            <a href="#cara-kerja">Cara Kerja</a>
+            <a href="tracking.html">Tracking</a>
+            <a href="login.php">Login</a>
+        </nav>
+    </header>
+
+    <section class="hero">
+
+        <div class="hero-text">
+
+            <p class="small-title">LOGITECH DELIVERY</p>
+
+            <h1>
+                Kirim Paket<br>
+                <span>Tanpa Ribet.</span>
+            </h1>
+
+            <p>
+                Kami datang ke rumahmu untuk mengambil paket.
+                Butuh packing? Tenang, kurir LogiTech juga bisa
+                membantu mengemas paketmu langsung di rumah.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="pesan.html" class="main-button">
+                    Pesan Pickup
+                </a>
+
+                <a href="tracking.html" class="secondary">
+                    Lacak Paket
+                </a>
+
+            </div>
+
+        </div>
+
+        <div class="hero-card">
+
+            <div class="package-icon">📦</div>
+
+            <h3>Pickup dari Rumah</h3>
+
+            <p>
+                Tidak perlu datang ke agen.
+                Cukup pesan, kami yang datang.
+            </p>
+
+            <div class="card-info">
+                🚚 Tanpa minimal paket
+            </div>
+
+            <div class="card-info">
+                📦 Bisa packing di rumah
+            </div>
+
+            <div class="card-info">
+                📍 Tracking paket
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="services" id="layanan">
+
+        <div class="section-title">
+            <p>LAYANAN LOGITECH</p>
+            <h2>Semua kebutuhan pengirimanmu</h2>
+        </div>
+
+        <div class="service-container">
+
+            <div class="service-card">
+                <div>🚚</div>
+                <h3>Pickup Paket</h3>
+                <p>
+                    Kurir datang langsung ke rumah
+                    untuk mengambil paketmu.
+                </p>
+            </div>
+
+            <div class="service-card">
+                <div>📦</div>
+                <h3>Pickup + Packing</h3>
+                <p>
+                    Tidak punya bahan packing?
+                    Kurir kami bisa membantu mengemasnya.
+                </p>
+            </div>
+
+            <div class="service-card">
+                <div>🔍</div>
+                <h3>Tracking</h3>
+                <p>
+                    Pantau perjalanan paketmu
+                    dengan mudah.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <section class="services" id="cara-kerja">
+
+        <div class="section-title">
+            <p>CARA KERJA</p>
+            <h2>Pengiriman jadi lebih mudah</h2>
+        </div>
+
+        <div class="service-container">
+
+            <div class="service-card">
+                <div>📝</div>
+                <h3>1. Pesan Pickup</h3>
+                <p>
+                    Isi formulir pemesanan dan
+                    masukkan alamat pengambilan paket.
+                </p>
+            </div>
+
+            <div class="service-card">
+                <div>🚚</div>
+                <h3>2. Kurir Menjemput</h3>
+                <p>
+                    Kurir datang ke rumah untuk
+                    mengambil dan membantu packing.
+                </p>
+            </div>
+
+            <div class="service-card">
+                <div>📍</div>
+                <h3>3. Lacak Paket</h3>
+                <p>
+                    Pantau status pengiriman paket
+                    sampai tiba di tujuan.
+                </p>
+            </div>
+
+        </div>
+
+    </section>
+
+    <footer>
+        <p>© 2026 LogiTech. Pengiriman mudah dari rumah.</p>
+    </footer>
+
+</body>
+</html>

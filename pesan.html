@@ -1,0 +1,957 @@
+```html
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pesan Pickup - LogiTech</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    margin: 0;
+    background: #f4f7fc;
+    color: #172033;
+}
+
+/* HEADER */
+header {
+    background: white;
+    padding: 22px 8%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.logo {
+    font-size: 28px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #2878ff;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    color: #172033;
+    text-decoration: none;
+    font-size: 15px;
+    transition: .3s;
+}
+
+nav a:hover,
+nav a.active {
+    color: #2878ff;
+}
+
+/* HERO TITLE */
+.page-intro {
+    padding: 55px 8% 10px;
+}
+
+.page-intro .small-title {
+    color: #2878ff;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+.page-intro h1 {
+    font-size: 42px;
+    margin: 12px 0;
+    color: #172033;
+}
+
+.page-intro h1 span {
+    color: #2878ff;
+}
+
+.page-intro p {
+    color: #718096;
+    line-height: 1.7;
+    max-width: 650px;
+}
+
+/* FORM CONTAINER */
+.order-container {
+    max-width: 1050px;
+    margin: 30px auto 65px;
+    padding: 40px;
+    background: white;
+    border-radius: 22px;
+    box-shadow: 0 12px 35px rgba(0,0,0,.05);
+}
+
+.form-section {
+    margin-top: 35px;
+}
+
+.form-section h2 {
+    font-size: 22px;
+    margin-bottom: 22px;
+    color: #172033;
+}
+
+.section-number {
+    display: inline-flex;
+    width: 30px;
+    height: 30px;
+    align-items: center;
+    justify-content: center;
+    background: #eaf2ff;
+    color: #2878ff;
+    border-radius: 50%;
+    font-size: 14px;
+    margin-right: 8px;
+}
+
+/* FORM GROUP */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    margin-bottom: 18px;
+}
+
+.form-group label {
+    font-weight: bold;
+    margin-bottom: 9px;
+    font-size: 14px;
+}
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+    padding: 14px;
+    border: 1px solid #d8dfeb;
+    border-radius: 9px;
+    font-size: 14px;
+    font-family: inherit;
+    outline: none;
+    background: white;
+    transition: .2s;
+}
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #2878ff;
+    box-shadow: 0 0 0 3px rgba(40,120,255,.08);
+}
+
+.form-group textarea {
+    resize: vertical;
+    min-height: 95px;
+}
+
+.form-group select:disabled {
+    background: #edf1f6;
+    cursor: not-allowed;
+}
+
+.form-group input[readonly] {
+    background: #f4f7fc;
+}
+
+/* ADDRESS */
+.address-box {
+    padding: 25px;
+    background: #f8faff;
+    border: 1px solid #e2eaf5;
+    border-radius: 15px;
+    margin-bottom: 25px;
+}
+
+.address-box h3 {
+    margin-top: 0;
+    margin-bottom: 22px;
+    font-size: 19px;
+    color: #172033;
+}
+
+.address-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 0 18px;
+}
+
+.api-status {
+    font-size: 13px;
+    color: #718096;
+    margin-bottom: 15px;
+}
+
+/* SERVICE */
+.service-options {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 15px;
+}
+
+.service-option {
+    display: block;
+    padding: 20px;
+    background: white;
+    border: 1px solid #d8dfeb;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: .2s;
+}
+
+.service-option:hover {
+    border-color: #2878ff;
+}
+
+.service-option input {
+    accent-color: #2878ff;
+    margin-right: 8px;
+}
+
+.service-option:has(input:checked) {
+    border-color: #2878ff;
+    background: #f0f6ff;
+}
+
+.service-option strong {
+    font-size: 16px;
+}
+
+.service-option p {
+    color: #718096;
+    font-size: 14px;
+    line-height: 1.6;
+    margin-bottom: 0;
+}
+
+/* PRICE */
+.price-box {
+    background: #f0f6ff;
+    border: 1px solid #dceaff;
+    padding: 25px;
+    border-radius: 12px;
+    margin-top: 35px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.price-box span {
+    color: #64748b;
+    font-size: 15px;
+}
+
+.price-box strong {
+    font-size: 25px;
+    color: #2878ff;
+}
+
+/* BUTTON */
+.submit-button {
+    width: 100%;
+    padding: 16px;
+    margin-top: 25px;
+    border: none;
+    border-radius: 10px;
+    background: #2878ff;
+    color: white;
+    font-size: 16px;
+    font-weight: bold;
+    cursor: pointer;
+    transition: .3s;
+}
+
+.submit-button:hover {
+    background: #1765e8;
+    transform: translateY(-2px);
+}
+
+.back-link {
+    display: inline-block;
+    margin-bottom: 20px;
+    color: #2878ff;
+    text-decoration: none;
+    font-weight: bold;
+}
+
+/* FOOTER */
+footer {
+    background: #172033;
+    color: white;
+    text-align: center;
+    padding: 25px 15px;
+    font-size: 14px;
+}
+
+footer span {
+    color: #2878ff;
+}
+
+/* RESPONSIVE */
+@media(max-width: 750px) {
+    header {
+        padding: 20px 6%;
+        flex-direction: column;
+        gap: 20px;
+    }
+
+    nav {
+        gap: 17px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    nav a {
+        font-size: 13px;
+    }
+
+    .page-intro {
+        padding: 40px 6% 10px;
+    }
+
+    .page-intro h1 {
+        font-size: 32px;
+    }
+
+    .order-container {
+        margin: 20px 15px 45px;
+        padding: 25px 20px;
+    }
+
+    .address-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .service-options {
+        grid-template-columns: 1fr;
+    }
+
+    .price-box {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<!-- HEADER -->
+<header>
+
+    <div class="logo">
+        Logi<span>Tech</span>
+    </div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="customer.php">Dashboard</a>
+        <a href="tracking.html">Tracking</a>
+        <a href="logout.php">Logout</a>
+    </nav>
+
+</header>
+
+<!-- PAGE INTRO -->
+<section class="page-intro">
+
+    <p class="small-title">LOGITECH DELIVERY</p>
+
+    <h1>
+        Pesan Pickup <span>Paket.</span>
+    </h1>
+
+    <p>
+        Kirim paket tanpa ribet. Isi informasi pengiriman
+        dengan lengkap dan kurir LogiTech akan datang
+        langsung ke rumahmu.
+    </p>
+
+</section>
+
+<!-- FORM -->
+<div class="order-container">
+
+    <a href="customer.php" class="back-link">
+        ← Kembali ke Dashboard
+    </a>
+
+    <form id="orderForm" action="simpan_pesanan.php" method="POST">
+
+        <!-- DATA PENGIRIM -->
+        <div class="form-section">
+
+            <h2>
+                <span class="section-number">1</span>
+                Data Pengiriman
+            </h2>
+
+            <div class="form-group">
+                <label>Nama Pengirim</label>
+                <input type="text"
+                       name="nama_pengirim"
+                       placeholder="Masukkan nama lengkap"
+                       required>
+            </div>
+
+            <div class="form-group">
+                <label>Nomor Telepon</label>
+                <input type="tel"
+                       name="nomor_telepon"
+                       placeholder="Masukkan nomor telepon"
+                       required>
+            </div>
+
+        </div>
+
+        <!-- ALAMAT PICKUP -->
+        <div class="form-section">
+
+            <h2>
+                <span class="section-number">2</span>
+                Alamat Pickup
+            </h2>
+
+            <div class="address-box">
+
+                <h3>📍 Lokasi Penjemputan</h3>
+
+                <div class="api-status" id="statusPickup">
+                    Memuat data wilayah...
+                </div>
+
+                <div class="address-grid">
+
+                    <div class="form-group">
+                        <label>Provinsi</label>
+                        <select id="pickup_provinsi" required>
+                            <option value="">Pilih Provinsi</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kabupaten / Kota</label>
+                        <select id="pickup_kota" required disabled>
+                            <option value="">Pilih Kabupaten / Kota</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kecamatan</label>
+                        <select id="pickup_kecamatan" required disabled>
+                            <option value="">Pilih Kecamatan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kelurahan / Desa</label>
+                        <select id="pickup_kelurahan" required disabled>
+                            <option value="">Pilih Kelurahan / Desa</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kode Pos</label>
+                        <input type="text"
+                               id="pickup_kodepos"
+                               placeholder="Otomatis terisi"
+                               readonly>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label>Detail Alamat Pickup</label>
+                    <textarea id="pickup_detail"
+                              placeholder="Nama jalan, nomor rumah, RT/RW, patokan rumah..."
+                              required></textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- ALAMAT TUJUAN -->
+        <div class="form-section">
+
+            <h2>
+                <span class="section-number">3</span>
+                Alamat Tujuan
+            </h2>
+
+            <div class="address-box">
+
+                <h3>📍 Lokasi Penerima</h3>
+
+                <div class="api-status" id="statusTujuan">
+                    Memuat data wilayah...
+                </div>
+
+                <div class="address-grid">
+
+                    <div class="form-group">
+                        <label>Provinsi</label>
+                        <select id="tujuan_provinsi" required>
+                            <option value="">Pilih Provinsi</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kabupaten / Kota</label>
+                        <select id="tujuan_kota" required disabled>
+                            <option value="">Pilih Kabupaten / Kota</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kecamatan</label>
+                        <select id="tujuan_kecamatan" required disabled>
+                            <option value="">Pilih Kecamatan</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kelurahan / Desa</label>
+                        <select id="tujuan_kelurahan" required disabled>
+                            <option value="">Pilih Kelurahan / Desa</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Kode Pos</label>
+                        <input type="text"
+                               id="tujuan_kodepos"
+                               placeholder="Otomatis terisi"
+                               readonly>
+                    </div>
+
+                </div>
+
+                <div class="form-group">
+                    <label>Detail Alamat Tujuan</label>
+                    <textarea id="tujuan_detail"
+                              placeholder="Nama jalan, nomor rumah, RT/RW, patokan rumah..."
+                              required></textarea>
+                </div>
+
+            </div>
+
+        </div>
+
+        <!-- HIDDEN ALAMAT -->
+        <input type="hidden" name="alamat_pickup" id="alamat_pickup">
+        <input type="hidden" name="alamat_tujuan" id="alamat_tujuan">
+
+        <!-- DETAIL PAKET -->
+        <div class="form-section">
+
+            <h2>
+                <span class="section-number">4</span>
+                Detail Paket
+            </h2>
+
+            <div class="form-group">
+                <label>Jenis Barang</label>
+
+                <select name="jenis_barang" required>
+                    <option value="">Pilih jenis barang</option>
+                    <option value="Dokumen">Dokumen</option>
+                    <option value="Pakaian">Pakaian</option>
+                    <option value="Makanan">Makanan</option>
+                    <option value="Elektronik">Elektronik</option>
+                    <option value="Kosmetik">Kosmetik</option>
+                    <option value="Lainnya">Lainnya</option>
+                </select>
+            </div>
+
+            <div class="form-group">
+                <label>Berat Paket (Kg)</label>
+
+                <input type="number"
+                       name="berat"
+                       id="berat"
+                       placeholder="Contoh: 2"
+                       min="0.1"
+                       step="0.1"
+                       required>
+            </div>
+
+        </div>
+
+        <!-- PILIH LAYANAN -->
+        <div class="form-section">
+
+            <h2>
+                <span class="section-number">5</span>
+                Pilih Layanan
+            </h2>
+
+            <div class="service-options">
+
+                <label class="service-option">
+
+                    <input type="radio"
+                           name="layanan"
+                           value="pickup"
+                           checked
+                           required>
+
+                    <strong>🚚 Pickup</strong>
+
+                    <p>
+                        Kurir mengambil paket langsung
+                        dari rumah.
+                    </p>
+
+                </label>
+
+                <label class="service-option">
+
+                    <input type="radio"
+                           name="layanan"
+                           value="packing">
+
+                    <strong>📦 Pickup + Packing</strong>
+
+                    <p>
+                        Kurir mengambil paket sekaligus
+                        membantu proses packing.
+                    </p>
+
+                </label>
+
+            </div>
+
+        </div>
+
+        <!-- CATATAN -->
+        <div class="form-section">
+
+            <h2>
+                <span class="section-number">6</span>
+                Catatan Kurir
+            </h2>
+
+            <div class="form-group">
+
+                <textarea name="catatan"
+                          placeholder="Tambahkan catatan untuk kurir (opsional)"></textarea>
+
+            </div>
+
+        </div>
+
+        <!-- TOTAL HARGA -->
+        <div class="price-box">
+
+            <span>Estimasi Total Harga</span>
+
+            <strong id="totalHarga">Rp10.000</strong>
+
+        </div>
+
+        <input type="hidden"
+               name="harga"
+               id="harga"
+               value="10000">
+
+        <!-- SUBMIT -->
+        <button type="submit" class="submit-button">
+            Pesan Sekarang
+        </button>
+
+    </form>
+
+</div>
+
+<!-- FOOTER -->
+<footer>
+    <p>
+        &copy; 2026 <span>LogiTech</span>.
+        Layanan Pengiriman Paket Tanpa Ribet.
+    </p>
+</footer>
+
+<script>
+
+// ==================================
+// API WILAYAH INDONESIA
+// ==================================
+
+const API = "https://www.emsifa.com/api-wilayah-indonesia/v2";
+
+async function ambilData(url) {
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Gagal mengambil data wilayah.");
+    }
+
+    const hasil = await response.json();
+
+    return hasil.data;
+}
+
+
+// ==================================
+// MENGISI DROPDOWN
+// ==================================
+
+function isiDropdown(select, data, placeholder) {
+
+    select.innerHTML = "";
+
+    const pilihanAwal = document.createElement("option");
+    pilihanAwal.value = "";
+    pilihanAwal.textContent = placeholder;
+
+    select.appendChild(pilihanAwal);
+
+    data.forEach(item => {
+
+        const option = document.createElement("option");
+
+        option.value = item.id;
+        option.textContent = item.name;
+
+        if (item.postal_code) {
+            option.dataset.kodepos = item.postal_code;
+        }
+
+        select.appendChild(option);
+
+    });
+
+    select.disabled = false;
+}
+
+
+function resetDropdown(select, placeholder) {
+
+    select.innerHTML = `<option value="">${placeholder}</option>`;
+
+    select.disabled = true;
+}
+
+
+// ==================================
+// MEMBUAT DROPDOWN ALAMAT
+// ==================================
+
+function buatAlamat(prefix) {
+
+    const provinsi = document.getElementById(prefix + "_provinsi");
+    const kota = document.getElementById(prefix + "_kota");
+    const kecamatan = document.getElementById(prefix + "_kecamatan");
+    const kelurahan = document.getElementById(prefix + "_kelurahan");
+    const kodepos = document.getElementById(prefix + "_kodepos");
+
+    const status = document.getElementById(
+        prefix === "pickup" ? "statusPickup" : "statusTujuan"
+    );
+
+    // Mengambil data provinsi
+    ambilData(`${API}/provinces.json`)
+        .then(data => {
+            isiDropdown(provinsi, data, "Pilih Provinsi");
+            status.textContent = "Data wilayah berhasil dimuat.";
+            status.style.color = "#167c42";
+        })
+        .catch(error => {
+            console.error(error);
+            status.textContent = "Data wilayah gagal dimuat. Periksa koneksi internet.";
+            status.style.color = "#c62828";
+        });
+
+    // Memilih provinsi
+    provinsi.addEventListener("change", async function() {
+
+        resetDropdown(kota, "Pilih Kabupaten / Kota");
+        resetDropdown(kecamatan, "Pilih Kecamatan");
+        resetDropdown(kelurahan, "Pilih Kelurahan / Desa");
+
+        kodepos.value = "";
+
+        if (!this.value) return;
+
+        try {
+
+            const data = await ambilData(
+                `${API}/regencies/${this.value}.json`
+            );
+
+            isiDropdown(kota, data, "Pilih Kabupaten / Kota");
+
+        } catch (error) {
+            alert(error.message);
+        }
+
+    });
+
+    // Memilih kabupaten / kota
+    kota.addEventListener("change", async function() {
+
+        resetDropdown(kecamatan, "Pilih Kecamatan");
+        resetDropdown(kelurahan, "Pilih Kelurahan / Desa");
+
+        kodepos.value = "";
+
+        if (!this.value) return;
+
+        try {
+
+            const data = await ambilData(
+                `${API}/districts/${this.value}.json`
+            );
+
+            isiDropdown(kecamatan, data, "Pilih Kecamatan");
+
+        } catch (error) {
+            alert(error.message);
+        }
+
+    });
+
+    // Memilih kecamatan
+    kecamatan.addEventListener("change", async function() {
+
+        resetDropdown(kelurahan, "Pilih Kelurahan / Desa");
+
+        kodepos.value = "";
+
+        if (!this.value) return;
+
+        try {
+
+            const data = await ambilData(
+                `${API}/villages/${this.value}.json`
+            );
+
+            isiDropdown(kelurahan, data, "Pilih Kelurahan / Desa");
+
+        } catch (error) {
+            alert(error.message);
+        }
+
+    });
+
+    // Memilih kelurahan
+    kelurahan.addEventListener("change", function() {
+
+        const pilihan = this.options[this.selectedIndex];
+
+        kodepos.value = pilihan.dataset.kodepos || "";
+
+    });
+
+}
+
+
+// Mengaktifkan kedua alamat
+buatAlamat("pickup");
+buatAlamat("tujuan");
+
+
+// ==================================
+// MENGGABUNGKAN ALAMAT
+// ==================================
+
+function ambilNama(id) {
+
+    const select = document.getElementById(id);
+
+    return select.options[select.selectedIndex].text;
+}
+
+
+document.getElementById("orderForm").addEventListener("submit", function(event) {
+
+    const pickup =
+        ambilNama("pickup_provinsi") + ", " +
+        ambilNama("pickup_kota") + ", " +
+        ambilNama("pickup_kecamatan") + ", " +
+        ambilNama("pickup_kelurahan") + ", Kode Pos: " +
+        document.getElementById("pickup_kodepos").value + ", " +
+        document.getElementById("pickup_detail").value;
+
+    const tujuan =
+        ambilNama("tujuan_provinsi") + ", " +
+        ambilNama("tujuan_kota") + ", " +
+        ambilNama("tujuan_kecamatan") + ", " +
+        ambilNama("tujuan_kelurahan") + ", Kode Pos: " +
+        document.getElementById("tujuan_kodepos").value + ", " +
+        document.getElementById("tujuan_detail").value;
+
+    document.getElementById("alamat_pickup").value = pickup;
+
+    document.getElementById("alamat_tujuan").value = tujuan;
+
+});
+
+
+// ==================================
+// MENGHITUNG HARGA
+// ==================================
+
+const berat = document.getElementById("berat");
+
+const layanan = document.querySelectorAll(
+    'input[name="layanan"]'
+);
+
+const totalHarga = document.getElementById("totalHarga");
+
+const hargaInput = document.getElementById("harga");
+
+
+function hitungHarga() {
+
+    let beratPaket = parseFloat(berat.value) || 0;
+
+    // Harga dasar
+    let harga = 10000;
+
+    // Tambahan berat di atas 1 kg
+    if (beratPaket > 1) {
+        harga += Math.ceil(beratPaket - 1) * 3000;
+    }
+
+    // Tambahan packing
+    const pilihanLayanan = document.querySelector(
+        'input[name="layanan"]:checked'
+    );
+
+    if (pilihanLayanan && pilihanLayanan.value === "packing") {
+        harga += 5000;
+    }
+
+    totalHarga.textContent =
+        "Rp" + harga.toLocaleString("id-ID");
+
+    hargaInput.value = harga;
+
+}
+
+berat.addEventListener("input", hitungHarga);
+
+layanan.forEach(item => {
+    item.addEventListener("change", hitungHarga);
+});
+
+hitungHarga();
+
+</script>
+
+</body>
+</html>
+```

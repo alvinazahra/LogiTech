@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tracking Paket - LogiTech</title>
+    <link rel="stylesheet" href="css/style.css">
+
+    <style>
+        .tracking-section {
+            min-height: 75vh;
+            background: #f5f8fc;
+            padding: 70px 20px;
+        }
+
+        .tracking-container {
+            max-width: 750px;
+            margin: auto;
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 35px rgba(0,0,0,.06);
+        }
+
+        .tracking-title {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .tracking-title h1 {
+            font-size: 32px;
+            color: #172033;
+        }
+
+        .tracking-title span {
+            color: #2878ff;
+        }
+
+        .tracking-title p {
+            color: #64748b;
+            margin-top: 10px;
+        }
+
+        .tracking-form {
+            display: flex;
+            gap: 10px;
+        }
+
+        .tracking-form input {
+            flex: 1;
+            padding: 15px;
+            border: 1px solid #dbe2ec;
+            border-radius: 10px;
+            font-size: 15px;
+        }
+
+        .tracking-form button {
+            padding: 15px 25px;
+            background: #2878ff;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 15px;
+        }
+
+        .tracking-form button:hover {
+            background: #155ed5;
+        }
+
+        .tracking-info {
+            margin-top: 30px;
+            padding: 20px;
+            background: #f5f8fc;
+            border-radius: 12px;
+        }
+
+        .tracking-info h3 {
+            color: #172033;
+            margin-bottom: 15px;
+        }
+
+        .tracking-info p {
+            margin: 12px 0;
+            color: #475569;
+        }
+
+        .status {
+            display: inline-block;
+            background: #e8f1ff;
+            color: #2878ff;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+        }
+
+        .tracking-empty {
+            text-align: center;
+            color: #64748b;
+            margin-top: 25px;
+        }
+
+        @media(max-width:600px) {
+            .tracking-container {
+                padding: 25px 18px;
+            }
+
+            .tracking-form {
+                flex-direction: column;
+            }
+
+            .tracking-form button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">Logi<span>Tech</span></div>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html">Layanan</a>
+        <a href="index.html">Cara Kerja</a>
+        <a href="tracking.html">Tracking</a>
+        <a href="login.html">Login</a>
+    </nav>
+</header>
+
+<section class="tracking-section">
+
+    <div class="tracking-container">
+
+        <div class="tracking-title">
+            <h1>Lacak <span>Paketmu.</span></h1>
+            <p>Masukkan nomor pesanan untuk mengetahui status pengiriman.</p>
+        </div>
+
+        <form action="cek_tracking.php" method="GET"
+              class="tracking-form">
+
+            <input
+                type="number"
+                name="id"
+                placeholder="Contoh: 2"
+                min="1"
+                required
+            >
+
+            <button type="submit">Lacak Paket</button>
+
+        </form>
+
+    </div>
+
+</section>
+
+</body>
+</html>

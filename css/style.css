@@ -1,0 +1,316 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background: #f7f9fc;
+    color: #172033;
+}
+
+header {
+    height: 75px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 8%;
+    background: white;
+}
+
+.logo {
+    font-size: 27px;
+    font-weight: bold;
+}
+
+.logo span {
+    color: #2476ff;
+}
+
+nav {
+    display: flex;
+    gap: 30px;
+}
+
+nav a {
+    text-decoration: none;
+    color: #172033;
+    font-size: 15px;
+}
+
+nav a:hover {
+    color: #2476ff;
+}
+
+.hero {
+    min-height: 560px;
+    padding: 80px 8%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 60px;
+}
+
+.hero-text {
+    max-width: 580px;
+}
+
+.small-title {
+    color: #2476ff;
+    font-size: 14px;
+    font-weight: bold;
+    margin-bottom: 15px;
+}
+
+.hero h1 {
+    font-size: 60px;
+    line-height: 1.1;
+    margin-bottom: 25px;
+}
+
+.hero h1 span {
+    color: #2476ff;
+}
+
+.hero-text > p:not(.small-title) {
+    color: #657086;
+    line-height: 1.7;
+    font-size: 17px;
+}
+
+.hero-buttons {
+    display: flex;
+    gap: 15px;
+    margin-top: 30px;
+}
+
+button {
+    border: none;
+    padding: 15px 25px;
+    border-radius: 10px;
+    background: #2476ff;
+    color: white;
+    font-size: 15px;
+    cursor: pointer;
+}
+
+button:hover {
+    opacity: 0.85;
+}
+
+button.secondary {
+    background: white;
+    color: #2476ff;
+    border: 1px solid #2476ff;
+}
+
+.hero-card {
+    width: 350px;
+    padding: 35px;
+    background: white;
+    border-radius: 25px;
+    box-shadow: 0 15px 40px rgba(30, 60, 100, 0.1);
+}
+
+.package-icon {
+    font-size: 65px;
+    margin-bottom: 20px;
+}
+
+.hero-card h3 {
+    font-size: 25px;
+    margin-bottom: 10px;
+}
+
+.hero-card p {
+    color: #657086;
+    line-height: 1.6;
+    margin-bottom: 25px;
+}
+
+.card-info {
+    padding: 12px 0;
+    border-top: 1px solid #edf0f5;
+    font-size: 14px;
+}
+
+.services {
+    padding: 70px 8%;
+    background: white;
+}
+
+.section-title {
+    text-align: center;
+    margin-bottom: 45px;
+}
+
+.section-title p {
+    color: #2476ff;
+    font-size: 13px;
+    font-weight: bold;
+}
+
+.section-title h2 {
+    font-size: 32px;
+    margin-top: 10px;
+}
+
+.service-container {
+    display: flex;
+    justify-content: center;
+    gap: 25px;
+}
+
+.service-card {
+    width: 30%;
+    padding: 30px;
+    border: 1px solid #edf0f5;
+    border-radius: 18px;
+}
+
+.service-card div {
+    font-size: 40px;
+    margin-bottom: 15px;
+}
+
+.service-card h3 {
+    margin-bottom: 10px;
+}
+
+.service-card p {
+    color: #657086;
+    line-height: 1.6;
+}
+
+footer {
+    padding: 25px;
+    text-align: center;
+    background: #172033;
+    color: white;
+}
+
+.order-section {
+    padding: 60px 8%;
+}
+
+.order-container {
+    max-width: 750px;
+    margin: auto;
+}
+
+.order-title {
+    text-align: center;
+    margin-bottom: 40px;
+}
+
+.order-title p {
+    color: #2476ff;
+    font-weight: bold;
+    font-size: 13px;
+}
+
+.order-title h1 {
+    font-size: 40px;
+    margin: 10px 0;
+}
+
+.order-title span {
+    color: #657086;
+}
+
+form {
+    background: white;
+    padding: 40px;
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(30, 60, 100, 0.08);
+}
+
+form h2 {
+    margin-bottom: 20px;
+    margin-top: 25px;
+}
+
+form h2:first-child {
+    margin-top: 0;
+}
+
+form label {
+    display: block;
+    margin-top: 15px;
+    margin-bottom: 7px;
+    font-weight: bold;
+    font-size: 14px;
+}
+
+form input,
+form textarea,
+form select {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid #dce1e8;
+    border-radius: 8px;
+    font-size: 14px;
+    font-family: Arial, sans-serif;
+}
+
+form textarea {
+    height: 100px;
+    resize: vertical;
+}
+
+form input:focus,
+form textarea:focus,
+form select:focus {
+    outline: none;
+    border-color: #2476ff;
+}
+
+.service-option {
+    display: flex;
+    gap: 30px;
+    margin-top: 10px;
+}
+
+.service-option label {
+    font-weight: normal;
+}
+
+.service-option input {
+    width: auto;
+    margin-right: 5px;
+}
+
+.main-button {
+    display: inline-block;
+    padding: 15px 25px;
+    border-radius: 10px;
+    background: #2476ff;
+    color: white;
+    text-decoration: none;
+    font-size: 15px;
+}
+
+.main-button:hover {
+    opacity: 0.85;
+}
+
+.price-box {
+    margin-top: 25px;
+    padding: 20px;
+    background: #f0f6ff;
+    border-radius: 12px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.price-box span {
+    font-size: 14px;
+    color: #657086;
+}
+
+.price-box strong {
+    font-size: 22px;
+    color: #2476ff;
+}
