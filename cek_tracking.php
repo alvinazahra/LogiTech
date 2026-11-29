@@ -1,28 +1,101 @@
-
 <?php
+session_start();
 include "koneksi.php";
+
+// Pastikan customer sudah login
+if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
+    header("Location: login.php");
+    exit;
+}
 
 $id = (int) ($_GET['id'] ?? 0);
 
-if ($id <= 0) {
-    die("Nomor pesanan tidak valid.");
+$customer_id = (int) (
+    $_SESSION['customer_id']
+    ?? $_SESSION['id_customer']
+    ?? $_SESSION['id']
+    ?? $_SESSION['user_id']
+    ?? 0
+);
+
+function aman($value) {
+    return htmlspecialchars((string)($value ?? '-'), ENT_QUOTES, 'UTF-8');
 }
 
-$query = "SELECT * FROM pesanan WHERE id = ?";
+function tampilkanPesanError($judul, $pesan) {
+    $judulAman = aman($judul);
+    $pesanAman = aman($pesan);
+    echo <<<HTML
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>{$judulAman} - LogiTech</title>
+<style>
+* { margin: 0; padding: 0; box-sizing: border-box; font-family: Arial, sans-serif; }
+body { background: #f4f7fc; color: #172033; min-height: 100vh; display: flex; flex-direction: column; }
+header { background: white; padding: 20px 8%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 12px rgba(0,0,0,0.04); }
+.logo { font-size: 27px; font-weight: bold; color: #172033; }
+.logo span { color: #2878ff; }
+header a { text-decoration: none; color: #2878ff; font-weight: 600; }
+.wrap { flex: 1; display: flex; align-items: center; justify-content: center; padding: 40px 20px; }
+.box { max-width: 500px; width: 100%; background: white; padding: 34px; border-radius: 18px; box-shadow: 0 8px 35px rgba(30,60,100,0.07); text-align: center; }
+.box h1 { font-size: 24px; margin-bottom: 12px; color: #172033; }
+.box p { color: #64748b; line-height: 1.6; margin-bottom: 24px; font-size: 14px; }
+.btn { display: inline-block; padding: 12px 22px; border-radius: 9px; background: #2878ff; color: white; text-decoration: none; font-weight: bold; font-size: 14px; }
+.btn:hover { background: #155ed5; }
+</style>
+</head>
+<body>
+<header>
+    <div class="logo">Logi<span>Tech</span></div>
+    <a href="customer.php">Dashboard</a>
+</header>
+<div class="wrap">
+    <div class="box">
+        <h1>{$judulAman}</h1>
+        <p>{$pesanAman}</p>
+        <a href="tracking.php" class="btn">Kembali ke Tracking</a>
+    </div>
+</div>
+</body>
+</html>
+HTML;
+    exit;
+}
+
+if ($customer_id <= 0) {
+    tampilkanPesanError(
+        "Sesi Tidak Valid",
+        "ID akun customer belum tersimpan di session. Pastikan login.php mengisi \$_SESSION['customer_id']."
+    );
+}
+
+if ($id <= 0) {
+    tampilkanPesanError("Nomor Pesanan Tidak Valid", "Masukkan nomor pesanan yang valid untuk melacak paket Anda.");
+}
+
+$query = "SELECT * FROM pesanan WHERE id = ? AND customer_id = ?";
 $stmt = mysqli_prepare($koneksi, $query);
 
-mysqli_stmt_bind_param($stmt, "i", $id);
+if (!$stmt) {
+    tampilkanPesanError("Kesalahan Sistem", "Gagal menyiapkan query pelacakan pesanan.");
+}
+
+mysqli_stmt_bind_param($stmt, "ii", $id, $customer_id);
 mysqli_stmt_execute($stmt);
 
 $result = mysqli_stmt_get_result($stmt);
 $data = mysqli_fetch_assoc($result);
 
-if (!$data) {
-    die("Pesanan tidak ditemukan.");
-}
+mysqli_stmt_close($stmt);
 
-function aman($value) {
-    return htmlspecialchars((string)($value ?? '-'), ENT_QUOTES, 'UTF-8');
+if (!$data) {
+    tampilkanPesanError(
+        "Pesanan Tidak Ditemukan",
+        "Nomor pesanan #{$id} tidak ditemukan atau bukan milik akun Anda."
+    );
 }
 
 $statusList = [
@@ -43,7 +116,6 @@ if ($posisi === false) {
 }
 
 $ikon = ['📝', '🚚', '📦', '🏢', '🚛', '🏠'];
-
 ?>
 
 <!DOCTYPE html>
@@ -424,7 +496,7 @@ footer {
 
 <header>
     <div class="logo">Logi<span>Tech</span></div>
-    <a href="tracking.html">Kembali ke Tracking</a>
+    <a href="tracking.php">Kembali ke Tracking</a>
 </header>
 
 <div class="container">
@@ -558,12 +630,12 @@ footer {
 
         <div class="button-area">
 
-            <a href="tracking.html" class="btn btn-primary">
+            <a href="tracking.php" class="btn btn-primary">
                 Kembali ke Tracking
             </a>
 
-            <a href="index.html" class="btn btn-outline">
-                Beranda
+            <a href="customer.php" class="btn btn-outline">
+                Dashboard Customer
             </a>
 
         </div>

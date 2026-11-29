@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 include "koneksi.php";
@@ -13,6 +12,14 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
 if ($_SERVER["REQUEST_METHOD"] !== "POST") {
     header("Location: pesan.html");
     exit;
+}
+
+// Identitas customer yang sedang login
+$customer_id = $_SESSION['customer_id'] ?? null;
+$customer_nama = trim($_SESSION['customer_nama'] ?? '');
+
+if (empty($customer_id) && $customer_nama === '') {
+    die("Sesi customer tidak lengkap. Silakan login ulang. <br><a href='login.php'>Login</a>");
 }
 
 // Mengambil data dari formulir
@@ -54,9 +61,14 @@ if (!in_array($layanan, ['pickup', 'packing'])) {
     die("Jenis layanan tidak valid.");
 }
 
-// Menyimpan pesanan ke database
+$berat_val = (float) $berat;
+$harga_val = (int) $harga;
+$customer_id_val = (int) $customer_id;
+
+// Menyimpan pesanan ke database beserta customer_id pemiliknya
 $stmt = mysqli_prepare($koneksi, "
     INSERT INTO pesanan (
+        customer_id,
         nama_pengirim,
         nomor_telepon,
         alamat_pickup,
@@ -67,7 +79,7 @@ $stmt = mysqli_prepare($koneksi, "
         catatan,
         harga,
         status
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 'Menunggu')
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'Menunggu')
 ");
 
 if (!$stmt) {
@@ -76,21 +88,23 @@ if (!$stmt) {
 
 mysqli_stmt_bind_param(
     $stmt,
-    "sssssdssi",
+    "isssssdssi",
+    $customer_id_val,
     $nama_pengirim,
     $nomor_telepon,
     $alamat_pickup,
     $alamat_tujuan,
     $jenis_barang,
-    $berat,
+    $berat_val,
     $layanan,
     $catatan,
-    $harga
+    $harga_val
 );
 
 // Menjalankan query
 if (mysqli_stmt_execute($stmt)) {
-    header("Location: customer.php?pesan=berhasil");
+    $id_pesanan_baru = mysqli_insert_id($koneksi);
+    header("Location: customer.php?pesan=berhasil&id=" . $id_pesanan_baru);
     exit;
 } else {
     echo "Pesanan gagal disimpan: " . mysqli_stmt_error($stmt);

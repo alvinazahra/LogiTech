@@ -1,6 +1,6 @@
-
 <?php
 session_start();
+include "koneksi.php";
 
 // Memastikan customer sudah login
 if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
@@ -8,12 +8,40 @@ if (!isset($_SESSION['role']) || $_SESSION['role'] !== 'customer') {
     exit;
 }
 
-// Mengambil nama customer
+// Mengambil nama dan ID customer
 $nama = htmlspecialchars(
     $_SESSION['customer_nama'] ?? 'Customer',
     ENT_QUOTES,
     'UTF-8'
 );
+
+$customer_id = (int) (
+    $_SESSION['customer_id']
+    ?? $_SESSION['id_customer']
+    ?? $_SESSION['id']
+    ?? $_SESSION['user_id']
+    ?? 0
+);
+
+$id_pesanan_baru = (int) ($_GET['id'] ?? 0);
+
+// Mengambil riwayat pesanan milik customer yang sedang login
+$riwayat = [];
+if ($customer_id > 0) {
+    $stmt_riwayat = mysqli_prepare(
+        $koneksi,
+        "SELECT id, jenis_barang, layanan, harga, status FROM pesanan WHERE customer_id = ? ORDER BY id DESC"
+    );
+    if ($stmt_riwayat) {
+        mysqli_stmt_bind_param($stmt_riwayat, "i", $customer_id);
+        mysqli_stmt_execute($stmt_riwayat);
+        $res_riwayat = mysqli_stmt_get_result($stmt_riwayat);
+        while ($row = mysqli_fetch_assoc($res_riwayat)) {
+            $riwayat[] = $row;
+        }
+        mysqli_stmt_close($stmt_riwayat);
+    }
+}
 ?>
 
 <!DOCTYPE html>
@@ -48,6 +76,7 @@ $nama = htmlspecialchars(
             display: flex;
             justify-content: space-between;
             align-items: center;
+            border-bottom: 1px solid #e6edf7;
         }
 
         .logo {
@@ -71,7 +100,7 @@ $nama = htmlspecialchars(
             color: #172033;
             text-decoration: none;
             font-size: 15px;
-            transition: .3s;
+            transition: color 0.25s ease;
         }
 
         nav a:hover {
@@ -80,6 +109,27 @@ $nama = htmlspecialchars(
 
         .logout {
             color: #2878ff;
+            font-weight: bold;
+        }
+
+        /* NOTIFIKASI */
+
+        .notification {
+            max-width: 1120px;
+            margin: 20px auto 0;
+            padding: 15px 20px;
+            background: #eaf8ef;
+            color: #167c42;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+
+        .notification a {
+            color: #167c42;
             font-weight: bold;
         }
 
@@ -137,7 +187,9 @@ $nama = htmlspecialchars(
             border-radius: 11px;
             text-decoration: none;
             font-size: 15px;
-            transition: .3s;
+            transition: transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.25s ease,
+                        box-shadow 0.3s cubic-bezier(0.22, 1, 0.36, 1);
         }
 
         .btn-primary {
@@ -148,6 +200,8 @@ $nama = htmlspecialchars(
 
         .btn-primary:hover {
             background: #155edb;
+            transform: translateY(-2px);
+            box-shadow: 0 8px 18px rgba(40, 120, 255, 0.22);
         }
 
         .btn-outline {
@@ -158,9 +212,10 @@ $nama = htmlspecialchars(
 
         .btn-outline:hover {
             background: #edf4ff;
+            transform: translateY(-2px);
         }
 
-        /* CARD */
+        /* CARD HERO */
 
         .hero-card {
             background: white;
@@ -168,12 +223,28 @@ $nama = htmlspecialchars(
             min-width: 300px;
             padding: 35px;
             border-radius: 25px;
+            border: 1px solid #e6edf7;
             box-shadow: 0 15px 45px rgba(0,0,0,.07);
+            transition: transform 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.38s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .hero-card:hover {
+            transform: translateY(-6px);
+            border-color: #cbdcfb;
+            box-shadow: 0 20px 48px rgba(40, 120, 255, 0.12);
         }
 
         .hero-card .icon {
             font-size: 55px;
             margin-bottom: 20px;
+            display: inline-block;
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .hero-card:hover .icon {
+            transform: translateY(-3px);
         }
 
         .hero-card h2 {
@@ -193,7 +264,91 @@ $nama = htmlspecialchars(
             font-size: 14px;
         }
 
-        /* SECTION */
+        /* RIWAYAT PESANAN */
+
+        .history-section {
+            padding: 0 8% 70px;
+        }
+
+        .history-card {
+            max-width: 1120px;
+            margin: auto;
+            background: white;
+            border-radius: 22px;
+            border: 1px solid #e6edf7;
+            padding: 32px;
+            box-shadow: 0 10px 30px rgba(23, 32, 51, 0.04);
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 20px;
+        }
+
+        .history-header h2 {
+            margin: 0;
+            font-size: 26px;
+        }
+
+        .history-header p {
+            margin: 6px 0 0;
+            color: #64748b;
+            font-size: 14px;
+        }
+
+        .table-wrap {
+            overflow-x: auto;
+        }
+
+        table.history-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 14px;
+        }
+
+        table.history-table th,
+        table.history-table td {
+            padding: 13px 14px;
+            text-align: left;
+            border-bottom: 1px solid #edf2f7;
+        }
+
+        table.history-table th {
+            color: #64748b;
+            font-weight: bold;
+            background: #f8fbff;
+        }
+
+        .order-id-badge {
+            font-weight: bold;
+            color: #2878ff;
+        }
+
+        .status-pill {
+            display: inline-block;
+            padding: 5px 12px;
+            border-radius: 999px;
+            background: #eaf2ff;
+            color: #2878ff;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .track-link {
+            color: #2878ff;
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .track-link:hover {
+            text-decoration: underline;
+        }
+
+        /* SECTION LAYANAN */
 
         .section {
             padding: 70px 8%;
@@ -221,22 +376,59 @@ $nama = htmlspecialchars(
         }
 
         .service-card {
-            padding: 30px;
-            border-radius: 18px;
+            padding: 32px 30px;
+            border-radius: 20px;
             background: #f5f8fc;
+            border: 1.5px solid #e4ecf7;
+            box-shadow: 0 10px 24px rgba(23, 32, 51, 0.04);
+            transform: translateY(0);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        box-shadow 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+                        border-color 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+                        background-color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        .service-card.nonjol {
+            transform: translateY(-4px);
+            border-color: #cbdcfb;
+            background: #f8fbff;
+            box-shadow: 0 14px 30px rgba(40, 120, 255, 0.09);
+        }
+
+        .service-card:hover {
+            transform: translateY(-9px);
+            border-color: #2878ff;
+            background: #f8fbff;
+            box-shadow: 0 20px 38px rgba(40, 120, 255, 0.14);
         }
 
         .service-card .icon {
             font-size: 40px;
+            display: inline-block;
+            transform: translateY(0);
+            transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .service-card:hover .icon {
+            transform: translateY(-3px);
         }
 
         .service-card h3 {
             font-size: 22px;
+            margin: 14px 0 10px;
+            color: #172033;
+            transition: color 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        .service-card:hover h3 {
+            color: #2878ff;
         }
 
         .service-card p {
             color: #64748b;
             line-height: 1.7;
+            margin: 0 0 22px;
         }
 
         /* FOOTER */
@@ -247,17 +439,6 @@ $nama = htmlspecialchars(
             color: #64748b;
             background: #f5f8fc;
             font-size: 14px;
-        }
-
-        /* NOTIFIKASI */
-
-        .notification {
-            max-width: 1000px;
-            margin: 20px auto 0;
-            padding: 15px 20px;
-            background: #eaf8ef;
-            color: #167c42;
-            border-radius: 10px;
         }
 
         /* RESPONSIVE */
@@ -287,6 +468,14 @@ $nama = htmlspecialchars(
 
             .hero-card {
                 width: 100%;
+            }
+
+            .history-section {
+                padding: 0 5% 50px;
+            }
+
+            .history-card {
+                padding: 22px;
             }
 
             .service-cards {
@@ -332,9 +521,9 @@ $nama = htmlspecialchars(
 
     <nav>
         <a href="customer.php">Home</a>
-        <a href="#layanan">Layanan</a>
+        <a href="#layanan" id="link-layanan-customer">Layanan</a>
         <a href="index.html#cara-kerja">Cara Kerja</a>
-        <a href="tracking.html">Tracking</a>
+        <a href="tracking.php">Tracking</a>
         <a href="logout.php" class="logout">Logout</a>
     </nav>
 
@@ -346,7 +535,12 @@ $nama = htmlspecialchars(
 <?php if (isset($_GET['pesan']) && $_GET['pesan'] === 'berhasil'): ?>
 
     <div class="notification">
-        Pesanan berhasil dibuat! Silakan tunggu konfirmasi dari admin.
+        <div>
+            Pesanan berhasil dibuat<?php if ($id_pesanan_baru > 0): ?> dengan nomor pesanan <strong>#<?= $id_pesanan_baru ?></strong><?php endif; ?>! Silakan tunggu konfirmasi dari admin.
+        </div>
+        <?php if ($id_pesanan_baru > 0): ?>
+            <a href="cek_tracking.php?id=<?= $id_pesanan_baru ?>">Lacak Pesanan #<?= $id_pesanan_baru ?> →</a>
+        <?php endif; ?>
     </div>
 
 <?php endif; ?>
@@ -380,7 +574,7 @@ $nama = htmlspecialchars(
                 Pesan Pickup
             </a>
 
-            <a href="tracking.html" class="btn btn-outline">
+            <a href="tracking.php" class="btn btn-outline">
                 Lacak Paket
             </a>
 
@@ -416,6 +610,57 @@ $nama = htmlspecialchars(
 
     </div>
 
+</section>
+
+
+<!-- RIWAYAT PESANAN -->
+
+<section class="history-section" id="riwayat-pesanan">
+    <div class="history-card">
+        <div class="history-header">
+            <div>
+                <h2>Riwayat Pesanan Saya</h2>
+                <p>Daftar nomor pesanan dan status pengiriman milik akunmu.</p>
+            </div>
+            <a href="pesan.html" class="btn btn-primary">+ Pesan Pickup Baru</a>
+        </div>
+
+        <div class="table-wrap">
+            <table class="history-table">
+                <thead>
+                    <tr>
+                        <th>ID Pesanan</th>
+                        <th>Jenis Barang</th>
+                        <th>Layanan</th>
+                        <th>Total Harga</th>
+                        <th>Status</th>
+                        <th>Aksi</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <?php if (!empty($riwayat)): ?>
+                        <?php foreach ($riwayat as $item): ?>
+                            <?php $oid = (int) $item['id']; ?>
+                            <tr>
+                                <td><span class="order-id-badge">#<?= $oid ?></span></td>
+                                <td><?= htmlspecialchars((string) ($item['jenis_barang'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td><?= htmlspecialchars((string) ($item['layanan'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
+                                <td>Rp <?= number_format((float) ($item['harga'] ?? 0), 0, ',', '.') ?></td>
+                                <td><span class="status-pill"><?= htmlspecialchars((string) ($item['status'] ?? 'Menunggu'), ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td><a href="cek_tracking.php?id=<?= $oid ?>" class="track-link">Lacak Paket</a></td>
+                            </tr>
+                        <?php endforeach; ?>
+                    <?php else: ?>
+                        <tr>
+                            <td colspan="6" style="text-align: center; color: #64748b; padding: 24px;">
+                                Belum ada riwayat pesanan untuk akun ini.
+                            </td>
+                        </tr>
+                    <?php endif; ?>
+                </tbody>
+            </table>
+        </div>
+    </div>
 </section>
 
 
@@ -460,7 +705,7 @@ $nama = htmlspecialchars(
                 dengan mudah melalui fitur tracking.
             </p>
 
-            <a href="tracking.html" class="btn btn-primary">
+            <a href="tracking.php" class="btn btn-primary">
                 Lacak Sekarang
             </a>
 
@@ -480,6 +725,44 @@ $nama = htmlspecialchars(
     </p>
 
 </footer>
+
+<script>
+    function picuNonjolLayanan() {
+        const section = document.getElementById("layanan");
+        if (!section) return;
+
+        const cards = section.querySelectorAll(".service-card");
+        cards.forEach((card, idx) => {
+            card.style.transitionDelay = `${idx * 90}ms`;
+            card.classList.add("nonjol");
+
+            setTimeout(() => {
+                card.style.transitionDelay = "0ms";
+            }, 450 + idx * 90);
+        });
+    }
+
+    const linkLayanan = document.getElementById("link-layanan-customer");
+    if (linkLayanan) {
+        linkLayanan.addEventListener("click", () => {
+            setTimeout(picuNonjolLayanan, 180);
+        });
+    }
+
+    const layananSection = document.getElementById("layanan");
+    if (layananSection && "IntersectionObserver" in window) {
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    picuNonjolLayanan();
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, { threshold: 0.15 });
+
+        observer.observe(layananSection);
+    }
+</script>
 
 </body>
 </html>

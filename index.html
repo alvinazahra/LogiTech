@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -10,6 +9,10 @@
     <link rel="stylesheet" href="css/style.css">
 
     <style>
+        html {
+            scroll-behavior: smooth;
+        }
+
         /* Perbaikan tombol hero */
         .hero-buttons {
             display: flex;
@@ -55,6 +58,130 @@
             background: #2878ff;
             color: white;
         }
+
+        /* Transisi nonjol yang lebih smooth dan natural */
+        @keyframes munculSmooth {
+            0% {
+                opacity: 0;
+                transform: translateY(22px);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(-5px);
+            }
+        }
+
+        #layanan .service-container,
+        #cara-kerja .service-container {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 24px;
+            align-items: stretch;
+        }
+
+        .service-card-interaktif {
+            width: 100%;
+            box-sizing: border-box;
+            background: #ffffff;
+            border: 1.5px solid #e4ecf7;
+            border-radius: 20px;
+            padding: 28px 24px;
+            text-align: left;
+            cursor: pointer;
+            position: relative;
+            box-shadow: 0 10px 26px rgba(23, 32, 51, 0.04);
+            transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                        box-shadow 0.45s cubic-bezier(0.16, 1, 0.3, 1),
+                        border-color 0.35s ease,
+                        background-color 0.35s ease;
+            will-change: transform, opacity;
+        }
+
+        .service-card-interaktif.statis {
+            cursor: default;
+        }
+
+        /* Posisi nonjol lembut setelah muncul */
+        .service-card-interaktif.nonjol {
+            transform: translateY(-5px);
+            border-color: #d2e2fc;
+            box-shadow: 0 14px 30px rgba(40, 120, 255, 0.09);
+            animation: munculSmooth 0.85s cubic-bezier(0.16, 1, 0.3, 1) both;
+        }
+
+        .service-card-interaktif.nonjol:hover {
+            animation: none;
+            transform: translateY(-10px);
+            border-color: #2878ff;
+            background: #f9fbff;
+            box-shadow: 0 20px 38px rgba(40, 120, 255, 0.14);
+        }
+
+        .service-card-interaktif:hover {
+            transform: translateY(-10px);
+            border-color: #2878ff;
+            background: #f9fbff;
+            box-shadow: 0 20px 38px rgba(40, 120, 255, 0.14);
+        }
+
+        .service-card-interaktif:focus-visible {
+            outline: 3px solid rgba(40, 120, 255, 0.35);
+            outline-offset: 3px;
+        }
+
+        .service-card-interaktif .service-icon {
+            font-size: 34px;
+            display: inline-block;
+            margin-bottom: 14px;
+            transition: transform 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .service-card-interaktif:hover .service-icon {
+            transform: translateY(-3px);
+        }
+
+        .service-card-interaktif h3 {
+            margin: 0 0 10px;
+            font-size: 19px;
+            color: #172033;
+            transition: color 0.3s ease;
+        }
+
+        .service-card-interaktif:hover h3 {
+            color: #2878ff;
+        }
+
+        .service-card-interaktif p {
+            margin: 0 0 16px;
+            color: #64748b;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .service-card-interaktif.statis p {
+            margin-bottom: 0;
+        }
+
+        .service-card-interaktif .service-aksi {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 13.5px;
+            font-weight: bold;
+            color: #2878ff;
+            transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        .service-card-interaktif:hover .service-aksi {
+            transform: translateX(4px);
+        }
+
+        @media (max-width: 820px) {
+            #layanan .service-container,
+            #cara-kerja .service-container {
+                grid-template-columns: 1fr;
+            }
+        }
     </style>
 </head>
 
@@ -65,9 +192,9 @@
 
         <nav>
             <a href="index.html">Home</a>
-            <a href="#layanan">Layanan</a>
-            <a href="#cara-kerja">Cara Kerja</a>
-            <a href="tracking.html">Tracking</a>
+            <a href="#layanan" id="link-layanan">Layanan</a>
+            <a href="#cara-kerja" id="link-cara-kerja">Cara Kerja</a>
+            <a href="tracking.php">Tracking</a>
             <a href="login.php">Login</a>
         </nav>
     </header>
@@ -95,7 +222,7 @@
                     Pesan Pickup
                 </a>
 
-                <a href="tracking.html" class="secondary">
+                <a href="tracking.php" class="secondary">
                     Lacak Paket
                 </a>
 
@@ -139,31 +266,46 @@
 
         <div class="service-container">
 
-            <div class="service-card">
-                <div>🚚</div>
+            <div class="service-card-interaktif"
+                 role="button"
+                 tabindex="0"
+                 data-aksi="pickup"
+                 data-url="pesan.html?layanan=pickup">
+                <div class="service-icon">🚚</div>
                 <h3>Pickup Paket</h3>
                 <p>
                     Kurir datang langsung ke rumah
                     untuk mengambil paketmu.
                 </p>
+                <span class="service-aksi">Pilih Pickup →</span>
             </div>
 
-            <div class="service-card">
-                <div>📦</div>
+            <div class="service-card-interaktif"
+                 role="button"
+                 tabindex="0"
+                 data-aksi="packing"
+                 data-url="pesan.html?layanan=packing">
+                <div class="service-icon">📦</div>
                 <h3>Pickup + Packing</h3>
                 <p>
                     Tidak punya bahan packing?
                     Kurir kami bisa membantu mengemasnya.
                 </p>
+                <span class="service-aksi">Pilih Pickup + Packing →</span>
             </div>
 
-            <div class="service-card">
-                <div>🔍</div>
+            <div class="service-card-interaktif"
+                 role="button"
+                 tabindex="0"
+                 data-aksi="tracking"
+                 data-url="tracking.php">
+                <div class="service-icon">🔍</div>
                 <h3>Tracking</h3>
                 <p>
                     Pantau perjalanan paketmu
                     dengan mudah.
                 </p>
+                <span class="service-aksi">Lacak Paket →</span>
             </div>
 
         </div>
@@ -179,8 +321,8 @@
 
         <div class="service-container">
 
-            <div class="service-card">
-                <div>📝</div>
+            <div class="service-card-interaktif statis">
+                <div class="service-icon">📝</div>
                 <h3>1. Pesan Pickup</h3>
                 <p>
                     Isi formulir pemesanan dan
@@ -188,8 +330,8 @@
                 </p>
             </div>
 
-            <div class="service-card">
-                <div>🚚</div>
+            <div class="service-card-interaktif statis">
+                <div class="service-icon">🚚</div>
                 <h3>2. Kurir Menjemput</h3>
                 <p>
                     Kurir datang ke rumah untuk
@@ -197,8 +339,8 @@
                 </p>
             </div>
 
-            <div class="service-card">
-                <div>📍</div>
+            <div class="service-card-interaktif statis">
+                <div class="service-icon">📍</div>
                 <h3>3. Lacak Paket</h3>
                 <p>
                     Pantau status pengiriman paket
@@ -213,6 +355,82 @@
     <footer>
         <p>© 2026 LogiTech. Pengiriman mudah dari rumah.</p>
     </footer>
+
+    <script>
+        function picuNonjolSection(sectionId) {
+            const section = document.getElementById(sectionId);
+            if (!section) return;
+
+            const kartuList = section.querySelectorAll(".service-card-interaktif");
+            kartuList.forEach((kartu, index) => {
+                kartu.classList.remove("nonjol");
+                void kartu.offsetWidth;
+                kartu.style.animationDelay = `${index * 110}ms`;
+                kartu.classList.add("nonjol");
+            });
+        }
+
+        const linkLayanan = document.getElementById("link-layanan");
+        if (linkLayanan) {
+            linkLayanan.addEventListener("click", () => {
+                setTimeout(() => picuNonjolSection("layanan"), 220);
+            });
+        }
+
+        const linkCaraKerja = document.getElementById("link-cara-kerja");
+        if (linkCaraKerja) {
+            linkCaraKerja.addEventListener("click", () => {
+                setTimeout(() => picuNonjolSection("cara-kerja"), 220);
+            });
+        }
+
+        const observer = new IntersectionObserver((entries) => {
+            entries.forEach((entry) => {
+                if (entry.isIntersecting) {
+                    picuNonjolSection(entry.target.id);
+                    observer.unobserve(entry.target);
+                }
+            });
+        }, {
+            threshold: 0.1
+        });
+
+        ["layanan", "cara-kerja"].forEach((id) => {
+            const el = document.getElementById(id);
+            if (el) observer.observe(el);
+        });
+
+        const handlerKartu = {
+            pickup: (kartu) => {
+                window.location.href = kartu.dataset.url;
+            },
+            packing: (kartu) => {
+                window.location.href = kartu.dataset.url;
+            },
+            tracking: (kartu) => {
+                window.location.href = kartu.dataset.url;
+            }
+        };
+
+        document.querySelectorAll(".service-card-interaktif:not(.statis)").forEach((kartu) => {
+            const jalankan = () => {
+                const jenis = kartu.dataset.aksi;
+                if (typeof handlerKartu[jenis] === "function") {
+                    handlerKartu[jenis](kartu);
+                } else if (kartu.dataset.url) {
+                    window.location.href = kartu.dataset.url;
+                }
+            };
+
+            kartu.addEventListener("click", jalankan);
+            kartu.addEventListener("keydown", (e) => {
+                if (e.key === "Enter" || e.key === " ") {
+                    e.preventDefault();
+                    jalankan();
+                }
+            });
+        });
+    </script>
 
 </body>
 </html>

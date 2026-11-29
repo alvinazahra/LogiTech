@@ -1,4 +1,3 @@
-```html
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -160,6 +159,21 @@ nav a.active {
 
 .form-group input[readonly] {
     background: #f4f7fc;
+}
+
+.kodepos-helper {
+    margin-top: 6px;
+    font-size: 12.5px;
+    color: #64748b;
+}
+
+.kodepos-helper.ok {
+    color: #167c42;
+    font-weight: bold;
+}
+
+.kodepos-helper.warn {
+    color: #b45309;
 }
 
 /* ADDRESS */
@@ -463,8 +477,10 @@ footer span {
                         <label>Kode Pos</label>
                         <input type="text"
                                id="pickup_kodepos"
-                               placeholder="Otomatis terisi"
-                               readonly>
+                               placeholder="Contoh: 55671">
+                        <div class="kodepos-helper" id="helperPickup">
+                            Otomatis terisi saat kelurahan dipilih (bisa ketik manual).
+                        </div>
                     </div>
 
                 </div>
@@ -530,8 +546,10 @@ footer span {
                         <label>Kode Pos</label>
                         <input type="text"
                                id="tujuan_kodepos"
-                               placeholder="Otomatis terisi"
-                               readonly>
+                               placeholder="Contoh: 55671">
+                        <div class="kodepos-helper" id="helperTujuan">
+                            Otomatis terisi saat kelurahan dipilih (bisa ketik manual).
+                        </div>
                     </div>
 
                 </div>
@@ -684,13 +702,19 @@ footer span {
 <script>
 
 // ==================================
-// API WILAYAH INDONESIA
+// API WILAYAH INDONESIA & KODE POS
 // ==================================
 
-const API = "https://www.emsifa.com/api-wilayah-indonesia/v2";
+const API = "https://www.emsifa.com/api-wilayah-indonesia/api";
+
+const KODEPOS_LOKAL = {
+    "JATIMULYO|GIRIMULYO": "55671",
+    "PURWOSARI|GIRIMULYO": "55671",
+    "PENDOWOREJO|GIRIMULYO": "55671",
+    "JATIMULYO": "55671"
+};
 
 async function ambilData(url) {
-
     const response = await fetch(url);
 
     if (!response.ok) {
@@ -699,7 +723,65 @@ async function ambilData(url) {
 
     const hasil = await response.json();
 
-    return hasil.data;
+    if (Array.isArray(hasil)) {
+        return hasil;
+    }
+
+    if (hasil && Array.isArray(hasil.data)) {
+        return hasil.data;
+    }
+
+    return [];
+}
+
+async function ambilKodePos(namaKecamatan, namaKelurahan) {
+    if (!namaKelurahan) return "";
+
+    const kecKey = `${namaKelurahan.trim().toUpperCase()}|${(namaKecamatan || "").trim().toUpperCase()}`;
+    const kelKey = namaKelurahan.trim().toUpperCase();
+    if (KODEPOS_LOKAL[kecKey]) return KODEPOS_LOKAL[kecKey];
+    if (KODEPOS_LOKAL[kelKey]) return KODEPOS_LOKAL[kelKey];
+
+    const query = encodeURIComponent(namaKelurahan.toLowerCase());
+    const endpoints = [
+        `https://kodepos.vercel.app/search?q=${query}`,
+        `https://kodepos-2.vercel.app/search?q=${query}`
+    ];
+
+    for (const url of endpoints) {
+        try {
+            const controller = new AbortController();
+            const timer = setTimeout(() => controller.abort(), 3500);
+            const res = await fetch(url, { signal: controller.signal });
+            clearTimeout(timer);
+            if (!res.ok) continue;
+
+            const json = await res.json();
+            const list = Array.isArray(json)
+                ? json
+                : Array.isArray(json?.data)
+                    ? json.data
+                    : [];
+
+            if (!list.length) continue;
+
+            const kecTarget = (namaKecamatan || "").trim().toLowerCase();
+            const kelTarget = namaKelurahan.trim().toLowerCase();
+
+            const cocok = list.find((item) => {
+                const kel = String(item.village || item.urban || item.kelurahan || "").toLowerCase();
+                const kec = String(item.district || item.subdistrict || item.kecamatan || "").toLowerCase();
+                return kel === kelTarget && (!kecTarget || kec.includes(kecTarget) || kecTarget.includes(kec));
+            }) || list[0];
+
+            const kode = cocok?.postalcode || cocok?.postal_code || cocok?.kodepos || "";
+            if (kode) return String(kode);
+        } catch (err) {
+            // Lanjut ke endpoint berikutnya atau input manual
+        }
+    }
+
+    return "";
 }
 
 
@@ -708,7 +790,6 @@ async function ambilData(url) {
 // ==================================
 
 function isiDropdown(select, data, placeholder) {
-
     select.innerHTML = "";
 
     const pilihanAwal = document.createElement("option");
@@ -718,18 +799,17 @@ function isiDropdown(select, data, placeholder) {
     select.appendChild(pilihanAwal);
 
     data.forEach(item => {
-
         const option = document.createElement("option");
 
         option.value = item.id;
         option.textContent = item.name;
 
-        if (item.postal_code) {
-            option.dataset.kodepos = item.postal_code;
+        const kodepos = item.postal_code || item.zip_code || "";
+        if (kodepos) {
+            option.dataset.kodepos = kodepos;
         }
 
         select.appendChild(option);
-
     });
 
     select.disabled = false;
@@ -737,10 +817,14 @@ function isiDropdown(select, data, placeholder) {
 
 
 function resetDropdown(select, placeholder) {
-
     select.innerHTML = `<option value="">${placeholder}</option>`;
-
     select.disabled = true;
+}
+
+function setHelperKodePos(helperEl, teks, tipe) {
+    if (!helperEl) return;
+    helperEl.textContent = teks;
+    helperEl.className = "kodepos-helper" + (tipe ? " " + tipe : "");
 }
 
 
@@ -749,18 +833,19 @@ function resetDropdown(select, placeholder) {
 // ==================================
 
 function buatAlamat(prefix) {
-
     const provinsi = document.getElementById(prefix + "_provinsi");
     const kota = document.getElementById(prefix + "_kota");
     const kecamatan = document.getElementById(prefix + "_kecamatan");
     const kelurahan = document.getElementById(prefix + "_kelurahan");
     const kodepos = document.getElementById(prefix + "_kodepos");
+    const helper = document.getElementById(
+        prefix === "pickup" ? "helperPickup" : "helperTujuan"
+    );
 
     const status = document.getElementById(
         prefix === "pickup" ? "statusPickup" : "statusTujuan"
     );
 
-    // Mengambil data provinsi
     ambilData(`${API}/provinces.json`)
         .then(data => {
             isiDropdown(provinsi, data, "Pilih Provinsi");
@@ -773,87 +858,87 @@ function buatAlamat(prefix) {
             status.style.color = "#c62828";
         });
 
-    // Memilih provinsi
     provinsi.addEventListener("change", async function() {
-
         resetDropdown(kota, "Pilih Kabupaten / Kota");
         resetDropdown(kecamatan, "Pilih Kecamatan");
         resetDropdown(kelurahan, "Pilih Kelurahan / Desa");
 
         kodepos.value = "";
+        setHelperKodePos(helper, "Otomatis terisi saat kelurahan dipilih (bisa ketik manual).", "");
 
         if (!this.value) return;
 
         try {
-
-            const data = await ambilData(
-                `${API}/regencies/${this.value}.json`
-            );
-
+            const data = await ambilData(`${API}/regencies/${this.value}.json`);
             isiDropdown(kota, data, "Pilih Kabupaten / Kota");
-
         } catch (error) {
             alert(error.message);
         }
-
     });
 
-    // Memilih kabupaten / kota
     kota.addEventListener("change", async function() {
-
         resetDropdown(kecamatan, "Pilih Kecamatan");
         resetDropdown(kelurahan, "Pilih Kelurahan / Desa");
 
         kodepos.value = "";
+        setHelperKodePos(helper, "Otomatis terisi saat kelurahan dipilih (bisa ketik manual).", "");
 
         if (!this.value) return;
 
         try {
-
-            const data = await ambilData(
-                `${API}/districts/${this.value}.json`
-            );
-
+            const data = await ambilData(`${API}/districts/${this.value}.json`);
             isiDropdown(kecamatan, data, "Pilih Kecamatan");
-
         } catch (error) {
             alert(error.message);
         }
-
     });
 
-    // Memilih kecamatan
     kecamatan.addEventListener("change", async function() {
-
         resetDropdown(kelurahan, "Pilih Kelurahan / Desa");
 
         kodepos.value = "";
+        setHelperKodePos(helper, "Otomatis terisi saat kelurahan dipilih (bisa ketik manual).", "");
 
         if (!this.value) return;
 
         try {
-
-            const data = await ambilData(
-                `${API}/villages/${this.value}.json`
-            );
-
+            const data = await ambilData(`${API}/villages/${this.value}.json`);
             isiDropdown(kelurahan, data, "Pilih Kelurahan / Desa");
-
         } catch (error) {
             alert(error.message);
         }
-
     });
 
-    // Memilih kelurahan
-    kelurahan.addEventListener("change", function() {
-
+    kelurahan.addEventListener("change", async function() {
         const pilihan = this.options[this.selectedIndex];
+        kodepos.value = "";
 
-        kodepos.value = pilihan.dataset.kodepos || "";
+        if (!this.value || !pilihan) {
+            setHelperKodePos(helper, "Otomatis terisi saat kelurahan dipilih (bisa ketik manual).", "");
+            return;
+        }
 
+        if (pilihan.dataset.kodepos) {
+            kodepos.value = pilihan.dataset.kodepos;
+            setHelperKodePos(helper, "Kode pos otomatis terisi.", "ok");
+            return;
+        }
+
+        const namaKec = kecamatan.selectedIndex > 0
+            ? kecamatan.options[kecamatan.selectedIndex].text.trim()
+            : "";
+        const namaKel = pilihan.text.trim();
+
+        setHelperKodePos(helper, "Mencari kode pos otomatis...", "");
+        const hasilKodePos = await ambilKodePos(namaKec, namaKel);
+
+        if (hasilKodePos && !kodepos.value.trim()) {
+            kodepos.value = hasilKodePos;
+            setHelperKodePos(helper, "Kode pos otomatis ditemukan: " + hasilKodePos, "ok");
+        } else {
+            setHelperKodePos(helper, "Kode pos tidak tersedia otomatis, silakan isi manual.", "warn");
+        }
     });
-
 }
 
 
@@ -867,35 +952,35 @@ buatAlamat("tujuan");
 // ==================================
 
 function ambilNama(id) {
-
     const select = document.getElementById(id);
-
-    return select.options[select.selectedIndex].text;
+    if (!select || !select.value || select.selectedIndex < 0) {
+        return "-";
+    }
+    return select.options[select.selectedIndex].text.trim();
 }
 
 
-document.getElementById("orderForm").addEventListener("submit", function(event) {
+function susunAlamat(prefix) {
+    const bagian = [
+        document.getElementById(prefix + "_detail").value.trim(),
+        "Kel. " + ambilNama(prefix + "_kelurahan"),
+        "Kec. " + ambilNama(prefix + "_kecamatan"),
+        ambilNama(prefix + "_kota"),
+        ambilNama(prefix + "_provinsi")
+    ].filter(item => item && !item.endsWith(" -"));
 
-    const pickup =
-        ambilNama("pickup_provinsi") + ", " +
-        ambilNama("pickup_kota") + ", " +
-        ambilNama("pickup_kecamatan") + ", " +
-        ambilNama("pickup_kelurahan") + ", Kode Pos: " +
-        document.getElementById("pickup_kodepos").value + ", " +
-        document.getElementById("pickup_detail").value;
+    const kodeposVal = document.getElementById(prefix + "_kodepos").value.trim();
+    if (kodeposVal) {
+        bagian.push("Kode Pos: " + kodeposVal);
+    }
 
-    const tujuan =
-        ambilNama("tujuan_provinsi") + ", " +
-        ambilNama("tujuan_kota") + ", " +
-        ambilNama("tujuan_kecamatan") + ", " +
-        ambilNama("tujuan_kelurahan") + ", Kode Pos: " +
-        document.getElementById("tujuan_kodepos").value + ", " +
-        document.getElementById("tujuan_detail").value;
+    return bagian.join(", ");
+}
 
-    document.getElementById("alamat_pickup").value = pickup;
 
-    document.getElementById("alamat_tujuan").value = tujuan;
-
+document.getElementById("orderForm").addEventListener("submit", function() {
+    document.getElementById("alamat_pickup").value = susunAlamat("pickup");
+    document.getElementById("alamat_tujuan").value = susunAlamat("tujuan");
 });
 
 
@@ -904,18 +989,12 @@ document.getElementById("orderForm").addEventListener("submit", function(event) 
 // ==================================
 
 const berat = document.getElementById("berat");
-
-const layanan = document.querySelectorAll(
-    'input[name="layanan"]'
-);
-
+const layanan = document.querySelectorAll('input[name="layanan"]');
 const totalHarga = document.getElementById("totalHarga");
-
 const hargaInput = document.getElementById("harga");
 
 
 function hitungHarga() {
-
     let beratPaket = parseFloat(berat.value) || 0;
 
     // Harga dasar
@@ -935,11 +1014,8 @@ function hitungHarga() {
         harga += 5000;
     }
 
-    totalHarga.textContent =
-        "Rp" + harga.toLocaleString("id-ID");
-
+    totalHarga.textContent = "Rp" + harga.toLocaleString("id-ID");
     hargaInput.value = harga;
-
 }
 
 berat.addEventListener("input", hitungHarga);
@@ -954,4 +1030,3 @@ hitungHarga();
 
 </body>
 </html>
-```
