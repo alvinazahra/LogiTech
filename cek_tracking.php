@@ -108,6 +108,22 @@ $statusList = [
 ];
 
 $status = $data['status'] ?: 'Menunggu Pickup';
+$statusPembayaran = !empty($data['status_pembayaran'])
+    ? $data['status_pembayaran']
+    : (in_array($status, ['Dikonfirmasi', 'Menunggu Pickup', 'Kurir Menuju Lokasi', 'Paket Dijemput', 'Paket Diproses', 'Dalam Pengiriman', 'Paket Selesai'], true) ? 'Lunas' : 'Menunggu Pembayaran');
+
+$catatanMentah = (string) ($data['catatan'] ?? '');
+$metodePembayaran = !empty($data['metode_pembayaran']) ? $data['metode_pembayaran'] : 'COD';
+if (preg_match('/\[Metode:\s*([^\]]+)\]/i', $catatanMentah, $mMetode)) {
+    $metodePembayaran = trim($mMetode[1]);
+}
+
+$buktiPembayaran = $data['bukti_pembayaran'] ?? '';
+if (empty($buktiPembayaran) && preg_match('/\[Bukti:\s*([^\]]+)\]/i', $catatanMentah, $mBukti)) {
+    $buktiPembayaran = trim($mBukti[1]);
+}
+
+$catatanTampil = trim((string) preg_replace('/\s*\[(Metode|Bukti):[^\]]*\]/i', '', $catatanMentah));
 
 $posisi = array_search($status, $statusList);
 
@@ -615,8 +631,27 @@ footer {
                 </div>
 
                 <div class="detail-item">
+                    <small>Metode Pembayaran</small>
+                    <p><?= aman($metodePembayaran) ?></p>
+                </div>
+
+                <div class="detail-item">
+                    <small>Status Pembayaran</small>
+                    <p><?= aman($statusPembayaran) ?></p>
+                </div>
+
+                <div class="detail-item">
+                    <small>Bukti Pembayaran</small>
+                    <?php if (!empty($buktiPembayaran)): ?>
+                        <p><a href="<?= aman($buktiPembayaran) ?>" target="_blank" style="color:#2878ff;text-decoration:none;">Lihat Bukti Pembayaran</a></p>
+                    <?php else: ?>
+                        <p>Belum diupload</p>
+                    <?php endif; ?>
+                </div>
+
+                <div class="detail-item">
                     <small>Catatan Pesanan</small>
-                    <p><?= aman($data['catatan'] ?: 'Tidak ada catatan') ?></p>
+                    <p><?= aman($catatanTampil !== '' ? $catatanTampil : 'Tidak ada catatan') ?></p>
                 </div>
 
             </div>

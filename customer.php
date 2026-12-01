@@ -338,6 +338,13 @@ if ($customer_id > 0) {
             font-weight: bold;
         }
 
+        .pay-sub {
+            display: block;
+            font-size: 12px;
+            color: #64748b;
+            margin-top: 4px;
+        }
+
         .track-link {
             color: #2878ff;
             font-weight: bold;
@@ -640,13 +647,22 @@ if ($customer_id > 0) {
                 <tbody>
                     <?php if (!empty($riwayat)): ?>
                         <?php foreach ($riwayat as $item): ?>
-                            <?php $oid = (int) $item['id']; ?>
+                            <?php
+                                $oid = (int) $item['id'];
+                                $statusItem = (string) ($item['status'] ?? 'Menunggu');
+                                $payStatus = in_array($statusItem, ['Dikonfirmasi', 'Menunggu Pickup', 'Kurir Menuju Lokasi', 'Paket Dijemput', 'Paket Diproses', 'Dalam Pengiriman', 'Paket Selesai'], true)
+                                    ? 'Lunas'
+                                    : 'Menunggu Pembayaran';
+                            ?>
                             <tr>
                                 <td><span class="order-id-badge">#<?= $oid ?></span></td>
                                 <td><?= htmlspecialchars((string) ($item['jenis_barang'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
                                 <td><?= htmlspecialchars((string) ($item['layanan'] ?? '-'), ENT_QUOTES, 'UTF-8') ?></td>
-                                <td>Rp <?= number_format((float) ($item['harga'] ?? 0), 0, ',', '.') ?></td>
-                                <td><span class="status-pill"><?= htmlspecialchars((string) ($item['status'] ?? 'Menunggu'), ENT_QUOTES, 'UTF-8') ?></span></td>
+                                <td>
+                                    Rp <?= number_format((float) ($item['harga'] ?? 0), 0, ',', '.') ?>
+                                    <span class="pay-sub"><?= htmlspecialchars($payStatus, ENT_QUOTES, 'UTF-8') ?></span>
+                                </td>
+                                <td><span class="status-pill"><?= htmlspecialchars($statusItem, ENT_QUOTES, 'UTF-8') ?></span></td>
                                 <td><a href="cek_tracking.php?id=<?= $oid ?>" class="track-link">Lacak Paket</a></td>
                             </tr>
                         <?php endforeach; ?>

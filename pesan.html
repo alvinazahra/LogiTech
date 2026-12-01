@@ -246,6 +246,41 @@ nav a.active {
     margin-bottom: 0;
 }
 
+/* QRIS BOX */
+.qris-card {
+    padding: 20px;
+    background: #f8faff;
+    border: 1px solid #d8dfeb;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    flex-wrap: wrap;
+}
+
+.qris-qr-frame {
+    background: white;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid #e2eaf5;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.qris-meta {
+    font-size: 14px;
+    line-height: 1.7;
+    color: #172033;
+}
+
+.qris-meta small {
+    display: block;
+    color: #64748b;
+    font-size: 12.5px;
+    margin-top: 6px;
+}
+
 /* PRICE */
 .price-box {
     background: #f0f6ff;
@@ -399,7 +434,7 @@ footer span {
         ← Kembali ke Dashboard
     </a>
 
-    <form id="orderForm" action="simpan_pesanan.php" method="POST">
+    <form id="orderForm" action="simpan_pesanan.php" method="POST" enctype="multipart/form-data">
 
         <!-- DATA PENGIRIM -->
         <div class="form-section">
@@ -651,11 +686,56 @@ footer span {
 
         </div>
 
-        <!-- CATATAN -->
+        <!-- PEMBAYARAN -->
         <div class="form-section">
 
             <h2>
                 <span class="section-number">6</span>
+                Pembayaran
+            </h2>
+
+            <div class="form-group">
+                <label for="metode_pembayaran">Metode Pembayaran</label>
+                <select id="metode_pembayaran" name="metode_pembayaran" required>
+                    <option value="QRIS">QRIS / QR</option>
+                    <option value="Cash">Cash</option>
+                    <option value="COD" selected>COD</option>
+                </select>
+            </div>
+
+            <div class="form-group" id="boxQrisInfo" style="display: none;">
+                <label>Kode QRIS Pembayaran LogiTech</label>
+                <div class="qris-card">
+                    <div class="qris-qr-frame">
+                        <canvas id="qrCanvas" width="148" height="148"></canvas>
+                    </div>
+                    <div class="qris-meta">
+                        <div><strong>Merchant:</strong> LogiTech Delivery</div>
+                        <div><strong>Nominal Bayar:</strong> <span id="nominalQris">Rp10.000</span></div>
+                        <div><strong>Kode Ref QR:</strong> <span id="kodeRefQris">LG-10000</span></div>
+                        <small>Scan kode QR di samping, lalu upload bukti pembayaran di bawah (opsional).</small>
+                    </div>
+                </div>
+            </div>
+
+            <div class="form-group">
+                <label for="bukti_pembayaran">Bukti Pembayaran (Opsional / JPG, PNG, WEBP)</label>
+                <input type="file"
+                       id="bukti_pembayaran"
+                       name="bukti_pembayaran"
+                       accept=".jpg,.jpeg,.png,.webp">
+                <div class="kodepos-helper">
+                    Bisa diupload jika bayar QRIS/transfer (maks. 3 MB). Untuk Cash/COD bisa dikosongkan.
+                </div>
+            </div>
+
+        </div>
+
+        <!-- CATATAN -->
+        <div class="form-section">
+
+            <h2>
+                <span class="section-number">7</span>
                 Catatan Kurir
             </h2>
 
@@ -985,14 +1065,91 @@ document.getElementById("orderForm").addEventListener("submit", function() {
 
 
 // ==================================
-// MENGHITUNG HARGA
+// MENGHITUNG HARGA & KODE QRIS
 // ==================================
 
 const berat = document.getElementById("berat");
 const layanan = document.querySelectorAll('input[name="layanan"]');
 const totalHarga = document.getElementById("totalHarga");
 const hargaInput = document.getElementById("harga");
+const metodePembayaranSelect = document.getElementById("metode_pembayaran");
+const boxQrisInfo = document.getElementById("boxQrisInfo");
+const nominalQris = document.getElementById("nominalQris");
+const kodeRefQris = document.getElementById("kodeRefQris");
+const qrCanvas = document.getElementById("qrCanvas");
 
+function gambarPatternQr(teksPayload) {
+    if (!qrCanvas || !qrCanvas.getContext) return;
+    const ctx = qrCanvas.getContext("2d");
+    const size = 21;
+    const cell = Math.floor(qrCanvas.width / size);
+    const offset = Math.floor((qrCanvas.width - cell * size) / 2);
+
+    ctx.fillStyle = "#ffffff";
+    ctx.fillRect(0, 0, qrCanvas.width, qrCanvas.height);
+
+    let hash = 2166136261;
+    for (let i = 0; i < teksPayload.length; i++) {
+        hash ^= teksPayload.charCodeAt(i);
+        hash = Math.imul(hash, 16777619);
+    }
+
+    const isFinder = (r, c) => {
+        const boxes = [
+            [0, 0],
+            [0, size - 7],
+            [size - 7, 0]
+        ];
+        return boxes.some(([br, bc]) => r >= br && r < br + 7 && c >= bc && c < bc + 7);
+    };
+
+    const drawFinder = (br, bc) => {
+        for (let r = 0; r < 7; r++) {
+            for (let c = 0; c < 7; c++) {
+                const onBorder = r === 0 || r === 6 || c === 0 || c === 6;
+                const onCenter = r >= 2 && r <= 4 && c >= 2 && c <= 4;
+                if (onBorder || onCenter) {
+                    ctx.fillStyle = "#172033";
+                    ctx.fillRect(offset + (bc + c) * cell, offset + (br + r) * cell, cell, cell);
+                }
+            }
+        }
+    };
+
+    drawFinder(0, 0);
+    drawFinder(0, size - 7);
+    drawFinder(size - 7, 0);
+
+    for (let r = 0; r < size; r++) {
+        for (let c = 0; c < size; c++) {
+            if (isFinder(r, c)) continue;
+            const mix = (hash ^ (r * 73856093) ^ (c * 19349663) ^ ((r + c) * 83492791)) >>> 0;
+            if ((mix % 3) !== 0) {
+                ctx.fillStyle = "#172033";
+                ctx.fillRect(offset + c * cell, offset + r * cell, cell, cell);
+            }
+        }
+    }
+}
+
+function sinkronPembayaran() {
+    if (!metodePembayaranSelect || !boxQrisInfo) return;
+    const isQris = metodePembayaranSelect.value === "QRIS";
+    boxQrisInfo.style.display = isQris ? "flex" : "none";
+
+    const nominalAngka = parseInt(hargaInput.value || "10000", 10) || 10000;
+    const refKode = "LG-QRIS-" + nominalAngka;
+
+    if (nominalQris && totalHarga) {
+        nominalQris.textContent = totalHarga.textContent;
+    }
+    if (kodeRefQris) {
+        kodeRefQris.textContent = refKode;
+    }
+    if (isQris) {
+        gambarPatternQr("LOGITECH|" + refKode + "|" + nominalAngka);
+    }
+}
 
 function hitungHarga() {
     let beratPaket = parseFloat(berat.value) || 0;
@@ -1016,6 +1173,7 @@ function hitungHarga() {
 
     totalHarga.textContent = "Rp" + harga.toLocaleString("id-ID");
     hargaInput.value = harga;
+    sinkronPembayaran();
 }
 
 berat.addEventListener("input", hitungHarga);
@@ -1023,6 +1181,10 @@ berat.addEventListener("input", hitungHarga);
 layanan.forEach(item => {
     item.addEventListener("change", hitungHarga);
 });
+
+if (metodePembayaranSelect) {
+    metodePembayaranSelect.addEventListener("change", sinkronPembayaran);
+}
 
 hitungHarga();
 

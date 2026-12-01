@@ -147,6 +147,19 @@ th {
     margin-top: 4px;
 }
 
+.pay-link {
+    display: inline-block;
+    font-size: 12px;
+    color: #2878ff;
+    font-weight: bold;
+    text-decoration: none;
+    margin-top: 4px;
+}
+
+.pay-link:hover {
+    text-decoration: underline;
+}
+
 .aksi-group {
     display: flex;
     gap: 6px;
@@ -191,7 +204,7 @@ button {
 
 <header>
     <div class="logo">Logi<span>Tech</span></div>
-    <a href="logout.php" class="logout">Logout</a>
+    <a href="../logout.php" class="logout">Logout</a>
 </header>
 
 <div class="container">
@@ -243,9 +256,12 @@ button {
             <?php
                 $statusSekarang = $row['status'] ?? 'Menunggu';
                 $layanan = strtoupper($row['layanan'] ?? '-');
+                $metodeBayar = !empty($row['metode_pembayaran']) ? $row['metode_pembayaran'] : 'COD';
+                $buktiBayar = $row['bukti_pembayaran'] ?? '';
+                $nominalBayar = 'Rp ' . number_format((int) ($row['harga'] ?? 0), 0, ',', '.');
                 $statusBayar = (!empty($row['status_pembayaran']))
                     ? $row['status_pembayaran']
-                    : (in_array($statusSekarang, ['Dikonfirmasi', 'Kurir Menuju Lokasi', 'Paket Dijemput', 'Paket Diproses', 'Dalam Pengiriman', 'Paket Selesai']) ? 'Dikonfirmasi / Diproses' : 'Menunggu Konfirmasi');
+                    : (in_array($statusSekarang, ['Dikonfirmasi', 'Kurir Menuju Lokasi', 'Paket Dijemput', 'Paket Diproses', 'Dalam Pengiriman', 'Paket Selesai']) ? 'Lunas' : 'Menunggu Pembayaran');
             ?>
 
             <tr>
@@ -263,7 +279,12 @@ button {
 
                 <td>
                     <span class="badge"><?= htmlspecialchars($layanan) ?></span>
-                    <div class="pay-info"><?= htmlspecialchars($statusBayar) ?></div>
+                    <div class="pay-info"><?= htmlspecialchars($metodeBayar) ?> &bull; <?= htmlspecialchars($statusBayar) ?> (<?= $nominalBayar ?>)</div>
+                    <?php if (!empty($buktiBayar)): ?>
+                        <a href="../<?= htmlspecialchars($buktiBayar) ?>" target="_blank" class="pay-link">Lihat Bukti</a>
+                    <?php else: ?>
+                        <div class="pay-info">Belum ada bukti</div>
+                    <?php endif; ?>
                 </td>
 
                 <td><strong><?= htmlspecialchars($statusSekarang) ?></strong></td>
@@ -274,6 +295,7 @@ button {
                         <form action="update_status.php" method="POST" style="margin:0;">
                             <input type="hidden" name="id" value="<?= $row['id'] ?>">
                             <input type="hidden" name="status" value="Dikonfirmasi">
+                            <input type="hidden" name="status_pembayaran" value="Lunas">
                             <button type="submit" class="btn-konfirmasi">Konfirmasi</button>
                         </form>
                         <?php endif; ?>
@@ -299,6 +321,23 @@ button {
                                     <option value="<?= $s ?>"
                                     <?= ($statusSekarang == $s) ? 'selected' : '' ?>>
                                         <?= $s ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
+
+                            <select name="status_pembayaran">
+                                <?php
+                                $payStatuses = [
+                                    'Menunggu Pembayaran',
+                                    'Pembayaran Dikonfirmasi',
+                                    'Lunas'
+                                ];
+
+                                foreach ($payStatuses as $ps):
+                                ?>
+                                    <option value="<?= $ps ?>"
+                                    <?= ($statusBayar == $ps) ? 'selected' : '' ?>>
+                                        <?= $ps ?>
                                     </option>
                                 <?php endforeach; ?>
                             </select>
