@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 include "../koneksi.php";
@@ -12,6 +11,8 @@ $id = (int) ($_POST['id'] ?? 0);
 $status = $_POST['status'] ?? '';
 
 $daftarStatus = [
+    'Menunggu',
+    'Dikonfirmasi',
     'Menunggu Pickup',
     'Kurir Menuju Lokasi',
     'Paket Dijemput',

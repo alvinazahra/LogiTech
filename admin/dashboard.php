@@ -1,4 +1,3 @@
-
 <?php
 session_start();
 include "../koneksi.php";
@@ -14,7 +13,7 @@ $total = mysqli_fetch_assoc(mysqli_query($koneksi,
 
 $menunggu = mysqli_fetch_assoc(mysqli_query($koneksi,
     "SELECT COUNT(*) AS jumlah FROM pesanan
-     WHERE status = 'Menunggu Pickup'"
+     WHERE status IN ('Menunggu', 'Menunggu Pickup')"
 ))['jumlah'];
 
 $selesai = mysqli_fetch_assoc(mysqli_query($koneksi,
@@ -71,7 +70,7 @@ header {
 }
 
 .container {
-    max-width: 1200px;
+    max-width: 1250px;
     margin: 40px auto;
     padding: 0 20px;
 }
@@ -97,11 +96,13 @@ header {
 
 .card p {
     color: #718096;
+    margin: 0 0 8px 0;
 }
 
 .card h2 {
     color: #2878ff;
     font-size: 32px;
+    margin: 0;
 }
 
 .table-box {
@@ -114,14 +115,15 @@ header {
 table {
     width: 100%;
     border-collapse: collapse;
-    min-width: 850px;
+    min-width: 1020px;
 }
 
 th, td {
-    padding: 15px;
+    padding: 14px 12px;
     text-align: left;
     border-bottom: 1px solid #edf0f5;
     font-size: 14px;
+    vertical-align: middle;
 }
 
 th {
@@ -129,19 +131,48 @@ th {
     background: #f8faff;
 }
 
+.badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: bold;
+    background: #eef4ff;
+    color: #2878ff;
+}
+
+.pay-info {
+    font-size: 12px;
+    color: #4a5568;
+    margin-top: 4px;
+}
+
+.aksi-group {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    flex-wrap: wrap;
+}
+
 select {
-    padding: 9px;
+    padding: 8px;
     border: 1px solid #d8dfeb;
     border-radius: 7px;
+    background: white;
 }
 
 button {
-    padding: 9px 13px;
+    padding: 8px 12px;
     background: #2878ff;
     color: white;
     border: none;
     border-radius: 7px;
     cursor: pointer;
+    font-size: 13px;
+}
+
+.btn-konfirmasi {
+    background: #16a34a;
 }
 
 @media(max-width: 700px) {
@@ -168,8 +199,8 @@ button {
     <h1>Dashboard Admin</h1>
 
     <p class="subtitle">
-        Selamat datang, <?= htmlspecialchars($_SESSION['admin']) ?>!
-        Kelola semua pesanan pengiriman LogiTech di sini.
+        Selamat datang, <?= htmlspecialchars($_SESSION['admin'] ?? 'Admin') ?>!
+        Konfirmasi pesanan customer, pantau pembayaran, dan kelola pengiriman di sini.
     </p>
 
     <div class="cards">
@@ -180,7 +211,7 @@ button {
         </div>
 
         <div class="card">
-            <p>Menunggu Pickup</p>
+            <p>Menunggu Konfirmasi / Pickup</p>
             <h2><?= $menunggu ?></h2>
         </div>
 
@@ -203,11 +234,19 @@ button {
                 <th>Jenis Barang</th>
                 <th>Berat</th>
                 <th>Harga</th>
+                <th>Pembayaran</th>
                 <th>Status</th>
                 <th>Aksi</th>
             </tr>
 
             <?php while ($row = mysqli_fetch_assoc($data)): ?>
+            <?php
+                $statusSekarang = $row['status'] ?? 'Menunggu';
+                $layanan = strtoupper($row['layanan'] ?? '-');
+                $statusBayar = (!empty($row['status_pembayaran']))
+                    ? $row['status_pembayaran']
+                    : (in_array($statusSekarang, ['Dikonfirmasi', 'Kurir Menuju Lokasi', 'Paket Dijemput', 'Paket Diproses', 'Dalam Pengiriman', 'Paket Selesai']) ? 'Dikonfirmasi / Diproses' : 'Menunggu Konfirmasi');
+            ?>
 
             <tr>
                 <td>#<?= $row['id'] ?></td>
@@ -222,37 +261,51 @@ button {
 
                 <td>Rp <?= number_format($row['harga'], 0, ',', '.') ?></td>
 
-                <td><?= htmlspecialchars($row['status'] ?? '') ?></td>
+                <td>
+                    <span class="badge"><?= htmlspecialchars($layanan) ?></span>
+                    <div class="pay-info"><?= htmlspecialchars($statusBayar) ?></div>
+                </td>
+
+                <td><strong><?= htmlspecialchars($statusSekarang) ?></strong></td>
 
                 <td>
-                    <form action="update_status.php" method="POST">
+                    <div class="aksi-group">
+                        <?php if ($statusSekarang === 'Menunggu' || $statusSekarang === 'Menunggu Pickup'): ?>
+                        <form action="update_status.php" method="POST" style="margin:0;">
+                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
+                            <input type="hidden" name="status" value="Dikonfirmasi">
+                            <button type="submit" class="btn-konfirmasi">Konfirmasi</button>
+                        </form>
+                        <?php endif; ?>
 
-                        <input type="hidden" name="id"
-                        value="<?= $row['id'] ?>">
+                        <form action="update_status.php" method="POST" class="aksi-group" style="margin:0;">
+                            <input type="hidden" name="id" value="<?= $row['id'] ?>">
 
-                        <select name="status">
-                            <?php
-                            $statuses = [
-                                'Menunggu Pickup',
-                                'Kurir Menuju Lokasi',
-                                'Paket Dijemput',
-                                'Paket Diproses',
-                                'Dalam Pengiriman',
-                                'Paket Selesai'
-                            ];
+                            <select name="status">
+                                <?php
+                                $statuses = [
+                                    'Menunggu',
+                                    'Dikonfirmasi',
+                                    'Menunggu Pickup',
+                                    'Kurir Menuju Lokasi',
+                                    'Paket Dijemput',
+                                    'Paket Diproses',
+                                    'Dalam Pengiriman',
+                                    'Paket Selesai'
+                                ];
 
-                            foreach ($statuses as $s):
-                            ?>
-                                <option value="<?= $s ?>"
-                                <?= ($row['status'] == $s) ? 'selected' : '' ?>>
-                                    <?= $s ?>
-                                </option>
-                            <?php endforeach; ?>
-                        </select>
+                                foreach ($statuses as $s):
+                                ?>
+                                    <option value="<?= $s ?>"
+                                    <?= ($statusSekarang == $s) ? 'selected' : '' ?>>
+                                        <?= $s ?>
+                                    </option>
+                                <?php endforeach; ?>
+                            </select>
 
-                        <button type="submit">Simpan</button>
-
-                    </form>
+                            <button type="submit">Simpan</button>
+                        </form>
+                    </div>
                 </td>
             </tr>
 
