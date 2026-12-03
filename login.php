@@ -204,7 +204,7 @@ if ($_SERVER["REQUEST_METHOD"] === "POST") {
             <a href="index.html">Home</a>
             <a href="index.html#layanan">Layanan</a>
             <a href="index.html#cara-kerja">Cara Kerja</a>
-            <a href="tracking.html">Tracking</a>
+            <a href="tracking.php">Tracking</a>
             <a href="login.php" class="active">Login</a>
         </nav>
     </header>
